@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edible Oil Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #060a10;
+    --bg-1: #0c1018;
+    --bg-2: #121a28;
+    --bg-3: #182234;
+    --border-0: #1a2536;
+    --border-1: #243348;
+    --text-1: #eaf0f8;
+    --text-2: #94a3b8;
+    --text-3: #4a5f78;
+    --gold: #f5b731;
+    --gold-dim: rgba(245, 183, 49, 0.12);
+    --green: #22c55e;
+    --green-dim: rgba(34, 197, 94, 0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.1);
+    --teal: #14b8a6;
+    --teal-dim: rgba(20, 184, 166, 0.12);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59, 130, 246, 0.12);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.12);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.12);
+    --rose: #f43f5e;
+    --cyan: #06b6d4;
+    --cyan-dim: rgba(6, 182, 212, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg-0);
+    color: var(--text-1);
+    font-family: 'Outfit', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ═══ TOPBAR ═══ */
+  .topbar {
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border-0);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    backdrop-filter: blur(12px);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--gold) 0%, #e09200 100%);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--bg-0);
+  }
+
+  .brand {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--green-dim);
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+
+  .live-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: blink 2s ease infinite;
+  }
+
+  @keyframes blink {
+    0%,100% { opacity:1; } 50% { opacity:0.3; }
+  }
+
+  .clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  /* ═══ TICKER ═══ */
+  .ticker-wrap {
+    height: 46px;
+    border-bottom: 1px solid var(--border-0);
+    overflow: hidden;
+  }
+
+  /* ═══ NAV TABS ═══ */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border-0);
+    background: var(--bg-1);
+    padding: 0 28px;
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    padding: 12px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .nav-tab:hover { color: var(--text-2); }
+  .nav-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ═══ LAYOUT ═══ */
+  .page-body {
+    padding: 24px 28px 40px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; }
+  .grid-1-1-1 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+  .section-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-3);
+    margin: 28px 0 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-0);
+  }
+
+  .section-head:first-child { margin-top: 0; }
+
+  /* ═══ CARDS ═══ */
+  .card {
+    background: var(--bg-2);
+    border: 1px solid var(--border-0);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+
+  .card:hover { border-color: var(--border-1); }
+
+  .card-top {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-0);
+    background: rgba(255,255,255,0.01);
+  }
+
+  .card-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+
+  .tag-m1 { background: var(--gold-dim); color: var(--gold); }
+  .tag-m2 { background: var(--amber-dim); color: var(--amber); }
+  .tag-m3 { background: var(--teal-dim); color: var(--teal); }
+  .tag-m5 { background: var(--cyan-dim); color: var(--cyan); }
+  .tag-m6 { background: var(--purple-dim); color: var(--purple); }
+  .tag-m7 { background: var(--blue-dim); color: var(--blue); }
+  .tag-m8 { background: var(--red-dim); color: var(--rose); }
+
+  .chart-box { height: 280px; }
+  .chart-box-lg { height: 460px; }
+  .chart-box-ta { height: 400px; }
+
+  /* ═══ FEATURED CHART ═══ */
+  .featured {
+    position: relative;
+    background: var(--bg-2);
+    border: 1px solid var(--border-0);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .featured::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    z-index: 2;
+  }
+
+  .featured-head {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(245,183,49,0.04), transparent);
+  }
+
+  .featured-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .featured-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    background: var(--gold-dim);
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(245,183,49,0.15);
+  }
+
+  /* ═══ INFO PANELS ═══ */
+  .info-panel {
+    background: var(--bg-2);
+    border: 1px solid var(--border-0);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .info-panel h4 {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .formula-block {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.9;
+    color: var(--text-2);
+    background: var(--bg-0);
+    border: 1px solid var(--border-0);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 8px 0;
+  }
+
+  .formula-block .cm { color: var(--text-3); }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(26,37,54,0.6);
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .note {
+    font-size: 11px;
+    color: var(--text-3);
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  /* ═══ MARKET STATUS ═══ */
+  .status-grid {
+    display: grid;
+    gap: 0;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(26,37,54,0.5);
+    font-size: 12px;
+  }
+
+  .status-row:last-child { border-bottom: none; }
+
+  .status-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+
+  .s-open { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+  .s-closed { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.15); }
+
+  /* ═══ PHASE 2 BADGE ═══ */
+  .phase2 {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-3);
+    background: rgba(255,255,255,0.03);
+    border: 1px dashed var(--border-1);
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+
+  /* ═══ FOOTER ═══ */
+  .footer {
+    text-align: center;
+    padding: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-3);
+    border-top: 1px solid var(--border-0);
+    line-height: 1.8;
+  }
+
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 1100px) {
+    .grid-2, .grid-3, .grid-2-1, .grid-1-1-1 { grid-template-columns: 1fr; }
+  }
+
+  /* ═══ SCROLLBAR ═══ */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-thumb { background: var(--border-1); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">E</div>
+    <div>
+      <div class="brand">Edible Oil Intelligence Platform</div>
+      <div class="brand-sub">Live Commodity Dashboard · 10 Core Metrics</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge"><div class="dot"></div> Live Feed</div>
+    <div class="clock" id="clock"></div>
+  </div>
+</div>
+
+<!-- ═══ TICKER TAPE ═══ -->
+<div class="ticker-wrap" id="ticker-tape"></div>
+
+<!-- ═══ NAV ═══ -->
+<div class="nav-tabs">
+  <div class="nav-tab active" data-tab="futures">Futures Markets</div>
+  <div class="nav-tab" data-tab="macro">Macro & FX</div>
+  <div class="nav-tab" data-tab="derived">Derived KPIs</div>
+  <div class="nav-tab" data-tab="intel">Market Intel</div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- TAB 1: FUTURES MARKETS             -->
+<!-- ═══════════════════════════════════ -->
+<div class="tab-content active" id="tab-futures">
+  <div class="page-body">
+
+    <!-- M1: Chicago Soybean Futures -->
+    <div class="section-head">Metric 1 · Chicago Soybean Futures — Global Benchmark</div>
+    <div class="featured">
+      <div class="featured-head">
+        <div class="featured-title">Soybean Futures (ZS1!) — CBOT</div>
+        <div class="featured-badge">Primary Price Discovery</div>
+      </div>
+      <div class="chart-box-lg" id="chart-m1-soybeans"></div>
+    </div>
+
+    <!-- M2: Soybean Oil Futures -->
+    <div class="section-head">Metric 2 · Soybean Oil Futures — Biodiesel & Food Demand</div>
+    <div class="featured">
+      <div class="featured-head">
+        <div class="featured-title">Soybean Oil Futures (ZL1!) — CBOT</div>
+        <div class="featured-badge">cents/lb</div>
+      </div>
+      <div class="chart-box-lg" id="chart-m2-soyoil"></div>
+    </div>
+
+    <!-- Soybean Meal (part of M1 complex) -->
+    <div class="section-head">Soy Complex · Soybean Meal</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Soybean Meal (ZM1!)</div>
+          <span class="tag tag-m1">CBOT</span>
+        </div>
+        <div class="chart-box" id="chart-soymeal"></div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Soy Oil — Back Month (ZL2!)</div>
+          <span class="tag tag-m2">Contango/Backwardation</span>
+        </div>
+        <div class="chart-box" id="chart-soyoil-m2"></div>
+      </div>
+    </div>
+
+    <!-- M3: Malaysia Palm Oil -->
+    <div class="section-head">Metric 3 · Malaysia Palm Oil — Closest Substitute</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Crude Palm Oil (FCPO1!) — Bursa Malaysia</div>
+          <span class="tag tag-m3">Substitute</span>
+        </div>
+        <div class="chart-box" id="chart-m3-palmoil"></div>
+      </div>
+      <div class="info-panel" style="display:flex; flex-direction:column; justify-content:center;">
+        <h4 style="color: var(--teal);">Substitution Logic</h4>
+        <div class="formula-block">
+          <span class="cm">// Palm vs Soy Oil Spread</span><br>
+          If palm oil ↓ and soy oil unchanged:<br>
+          → Soy oil relatively expensive<br>
+          → India imports more palm oil<br>
+          → Soy oil demand drops<br>
+          → Expect soy oil price decline
+        </div>
+        <div class="note">Palm oil is the primary substitute for soybean oil in Indian imports. The spread between the two drives purchasing decisions for brokerages and importers.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- TAB 2: MACRO & FX                  -->
+<!-- ═══════════════════════════════════ -->
+<div class="tab-content" id="tab-macro">
+  <div class="page-body">
+
+    <!-- M6: USD/INR -->
+    <div class="section-head">Metric 6 · USD / INR Exchange Rate — Import Cost Driver</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">USD / INR</div>
+          <span class="tag tag-m6">FX</span>
+        </div>
+        <div class="chart-box" id="chart-m6-usdinr"></div>
+      </div>
+      <div class="info-panel" style="display:flex; flex-direction:column; justify-content:center;">
+        <h4 style="color: var(--purple);">Currency Impact on Imports</h4>
+        <div class="formula-block">
+          <span class="cm">// Example: Soy Oil FOB = $1000</span><br>
+          If USD/INR = 80 → Cost = ₹80,000<br>
+          If USD/INR = 84 → Cost = ₹84,000<br>
+          If USD/INR = 87 → Cost = ₹87,000<br><br>
+          <span class="cm">// Weaker rupee = costlier imports</span><br>
+          <span class="cm">// Domestic prices increase</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- M7: Crude Oil -->
+    <div class="section-head">Metric 7 · Crude Oil — Biodiesel Demand Signal</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Brent Crude (BRN1!) — ICE</div>
+          <span class="tag tag-m7">Biodiesel Link</span>
+        </div>
+        <div class="chart-box" id="chart-m7-brent"></div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">WTI Crude (CL1!) — NYMEX</div>
+          <span class="tag tag-m7">Energy</span>
+        </div>
+        <div class="chart-box" id="chart-m7-wti"></div>
+      </div>
+    </div>
+    <div class="info-panel" style="margin-top: 14px;">
+      <h4 style="color: var(--blue);">Crude → Soy Oil Transmission</h4>
+      <div style="font-size: 12px; color: var(--text-2); line-height: 1.8;">
+        Crude oil ↑ → Biofuel becomes profitable → Demand for soybean oil in biodiesel increases → Soy oil price ↑. This is the primary macro driver linking energy markets to edible oils.
+      </div>
+    </div>
+
+    <!-- M5: Baltic Dry Index -->
+    <div class="section-head">Metric 5 · Baltic Dry Index — Shipping / Freight Cost</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Baltic Dry Index (BDI)</div>
+          <span class="tag tag-m5">Freight</span>
+        </div>
+        <div class="chart-box" id="chart-m5-bdi"></div>
+      </div>
+      <div class="info-panel" style="display:flex; flex-direction:column; justify-content:center;">
+        <h4 style="color: var(--cyan);">Freight Impact on Landed Cost</h4>
+        <div class="formula-block">
+          <span class="cm">// Example: Argentina FOB = $950</span><br>
+          Freight $50  → Landed = $1,000<br>
+          Freight $100 → Landed = $1,050<br><br>
+          <span class="cm">// Soybeans shipped via Panamax</span><br>
+          <span class="cm">// Higher BDI = higher import cost</span>
+        </div>
+        <div class="note">Baltic Dry Index measures global bulk shipping rates. Directly impacts the landed cost of soybean and oil imports into India.</div>
+      </div>
+    </div>
+
+    <!-- Natural Gas (related energy) -->
+    <div class="section-head">Energy Complex · Natural Gas</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Natural Gas (NG1!) — NYMEX</div>
+          <span class="tag tag-m7">Energy</span>
+        </div>
+        <div class="chart-box" id="chart-natgas"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <!-- Exchange Hours -->
+        <div class="info-panel" style="flex:1;">
+          <h4 style="color: var(--text-2);">Exchange Status (IST)</h4>
+          <div class="status-grid">
+            <div class="status-row">
+              <span>CBOT (Soy Complex)</span>
+              <span class="status-pill" id="st-cbot">—</span>
+            </div>
+            <div class="status-row">
+              <span>NYMEX (Crude / Gas)</span>
+              <span class="status-pill" id="st-nymex">—</span>
+            </div>
+            <div class="status-row">
+              <span>ICE (Brent)</span>
+              <span class="status-pill" id="st-ice">—</span>
+            </div>
+            <div class="status-row">
+              <span>Bursa Malaysia (CPO)</span>
+              <span class="status-pill" id="st-bursa">—</span>
+            </div>
+            <div class="status-row">
+              <span>NCDEX (Indian Soy)</span>
+              <span class="status-pill" id="st-ncdex">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- TAB 3: DERIVED KPIs                -->
+<!-- ═══════════════════════════════════ -->
+<div class="tab-content" id="tab-derived">
+  <div class="page-body">
+
+    <div class="section-head">Core Derived Metrics — Calculated KPIs</div>
+
+    <div class="grid-3">
+      <!-- Crush Margin -->
+      <div class="info-panel" style="border-color: var(--gold-dim);">
+        <h4 style="color: var(--gold);">⚡ Crush Margin</h4>
+        <div class="formula-block">
+          <span class="cm">// Profit from crushing soybeans</span><br>
+          Soybean Oil value (ZL × 11)<br>
+          + Soybean Meal value (ZM × 0.022)<br>
+          − Soybean price (ZS)<br>
+          = <strong style="color:var(--gold)">Crush Margin</strong><br><br>
+          <span class="cm">// Higher margin → crushers buy</span><br>
+          <span class="cm">// more soybeans → ZS price ↑</span>
+        </div>
+        <div class="note">If soy oil rises faster than soybeans, crush margin increases — crushers expand, driving up soybean demand.</div>
+        <div class="phase2">⏳ Phase 2 · Auto-calculated from live feeds</div>
+      </div>
+
+      <!-- Import Parity -->
+      <div class="info-panel" style="border-color: var(--purple-dim);">
+        <h4 style="color: var(--purple);">📦 Import Parity — India</h4>
+        <div class="formula-block">
+          <span class="cm">// M4: Argentina FOB Price</span><br>
+          Argentina Soy Oil FOB<br>
+          + Ocean Freight<br>
+          + Insurance<br>
+          + Import Duty<br>
+          = <strong style="color:var(--purple)">India Landed Cost</strong><br><br>
+          <span class="cm">// If landed &lt; domestic:</span><br>
+          <span class="cm">// → Import is profitable</span><br>
+          <span class="cm">// → Alert traders</span>
+        </div>
+        <div class="note">Argentina (Rosario FOB) is the world's largest soy oil exporter. FOB data is proprietary — requires Oil World, AgriCensus, or Vesper feeds.</div>
+        <div class="phase2">⏳ Phase 2 · Requires proprietary data feed</div>
+      </div>
+
+      <!-- Palm vs Soy Spread -->
+      <div class="info-panel" style="border-color: var(--teal-dim);">
+        <h4 style="color: var(--teal);">📊 Palm Oil vs Soy Oil Spread</h4>
+        <div class="formula-block">
+          <span class="cm">// Substitution economics</span><br>
+          Spread = Soy Oil − Palm Oil<br><br>
+          If spread ↑ → demand shifts palm<br>
+          If spread ↓ → soy oil competitive<br><br>
+          <span class="cm">// Watch for regime changes</span><br>
+          <span class="cm">// in Indian import mix</span>
+        </div>
+        <div class="note">India switches between palm and soy oil imports based on relative pricing. A widening spread signals demand shift to palm oil.</div>
+        <div class="phase2">⏳ Phase 2 · Auto-calculated spread chart</div>
+      </div>
+    </div>
+
+    <!-- M4: Argentina FOB, M8: WASDE, M9: Weather, M10: Mandi -->
+    <div class="section-head">Data Sources Requiring Backend (Phase 2)</div>
+
+    <div class="grid-2">
+      <div class="info-panel" style="border-color: var(--red-dim);">
+        <h4 style="color: var(--rose);">📋 M4: Argentina Soybean Oil FOB</h4>
+        <div class="info-row"><span>Source</span><span class="info-tag" style="color:var(--rose)">Proprietary</span></div>
+        <div class="info-row"><span>Oil World / AgriCensus / Vesper</span><span class="info-tag" style="color:var(--text-3)">Paid Feed</span></div>
+        <div class="info-row"><span>TradingEconomics scraping</span><span class="info-tag" style="color:var(--amber)">Possible</span></div>
+        <div class="note">Most critical for import parity calculation. No free public API. Will require scraping or commercial data subscription.</div>
+      </div>
+
+      <div class="info-panel" style="border-color: var(--red-dim);">
+        <h4 style="color: var(--rose);">📋 M8: USDA WASDE Report</h4>
+        <div class="info-row"><span>Published</span><span class="info-tag" style="color:var(--text-2)">Monthly PDF</span></div>
+        <div class="info-row"><span>Contains</span><span class="info-tag" style="color:var(--text-2)">Global supply/demand</span></div>
+        <div class="info-row"><span>Parsing</span><span class="info-tag" style="color:var(--amber)">pdfminer / tabula</span></div>
+        <div class="note">Production forecast ↓ → Prices ↑. Ending stocks ↑ → Prices ↓. No API available — requires PDF scraping from USDA website.</div>
+      </div>
+
+      <div class="info-panel" style="border-color: var(--amber-dim);">
+        <h4 style="color: var(--amber);">🌦 M9: Weather — Growing Regions</h4>
+        <div class="info-row"><span>Brazil / Argentina / US Midwest</span><span class="info-tag" style="color:var(--green)">API Available</span></div>
+        <div class="info-row"><span>OpenWeather / NOAA / Meteostat</span><span class="info-tag" style="color:var(--green)">Free Tier</span></div>
+        <div class="info-row"><span>Drought risk → yield ↓ → price ↑</span><span class="info-tag" style="color:var(--text-3)">Logic</span></div>
+        <div class="note">Weather APIs are free. Phase 2 will integrate rainfall anomaly detection for Brazil, Argentina, and US Midwest soybean growing regions.</div>
+      </div>
+
+      <div class="info-panel" style="border-color: var(--amber-dim);">
+        <h4 style="color: var(--amber);">🏪 M10: Indian Mandi Arrivals</h4>
+        <div class="info-row"><span>Key Mandis</span><span class="info-tag" style="color:var(--text-2)">Indore, Latur, Akola, Nagpur</span></div>
+        <div class="info-row"><span>Source</span><span class="info-tag" style="color:var(--amber)">Agmarknet (scrape)</span></div>
+        <div class="info-row"><span>Arrivals ↑ → local price ↓</span><span class="info-tag" style="color:var(--text-3)">Logic</span></div>
+        <div class="note">No clean API. Requires Selenium/Playwright scraping from Agmarknet portal. Represents domestic supply pressure on prices.</div>
+      </div>
+    </div>
+
+    <!-- API vs Scraping Summary -->
+    <div class="section-head">Data Availability Matrix</div>
+    <div class="info-panel">
+      <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap: 0; font-size: 12px;">
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-0); color: var(--text-3); font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.08em;">Metric</div>
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-0); color: var(--text-3); font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.08em;">API</div>
+        <div style="padding: 8px 0; border-bottom: 1px solid var(--border-0); color: var(--text-3); font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.08em;">Status</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M1 · Chicago Soybeans</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ TradingView</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">LIVE</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M2 · Soybean Oil</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ TradingView</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">LIVE</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M3 · Palm Oil</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ TradingView</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">LIVE</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M4 · Argentina FOB</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--red)">✗ Proprietary</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--amber)">PHASE 2</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M5 · Baltic Dry Index</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ TradingView</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">LIVE</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M6 · USD/INR</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ TradingView</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">LIVE</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M7 · Crude Oil</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ TradingView</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">LIVE</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M8 · USDA WASDE</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--red)">✗ PDF Only</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--amber)">PHASE 2</div>
+
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--text-2)">M9 · Weather</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--green)">✓ OpenWeather</div>
+        <div style="padding:8px 0; border-bottom:1px solid var(--border-0); color:var(--amber)">PHASE 2</div>
+
+        <div style="padding:8px 0; color:var(--text-2)">M10 · Mandi Arrivals</div>
+        <div style="padding:8px 0; color:var(--red)">✗ Scrape Only</div>
+        <div style="padding:8px 0; color:var(--amber)">PHASE 2</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- TAB 4: MARKET INTEL                -->
+<!-- ═══════════════════════════════════ -->
+<div class="tab-content" id="tab-intel">
+  <div class="page-body">
+
+    <!-- Technical Analysis -->
+    <div class="section-head">Technical Analysis — Soybean Oil (ZL1!)</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Buy/Sell/Neutral Signals</div>
+          <span class="tag tag-m2">Oscillators + MA</span>
+        </div>
+        <div class="chart-box-ta" id="widget-ta-soyoil"></div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <div class="card-name">Technical Analysis — Soybeans (ZS1!)</div>
+          <span class="tag tag-m1">Oscillators + MA</span>
+        </div>
+        <div class="chart-box-ta" id="widget-ta-soybeans"></div>
+      </div>
+    </div>
+
+    <!-- Commodity News -->
+    <div class="section-head">Commodity Market News Feed</div>
+    <div class="card">
+      <div class="card-top">
+        <div class="card-name">Global Commodity News</div>
+        <span class="tag tag-m8">Live Feed</span>
+      </div>
+      <div id="widget-news" style="height: 500px;"></div>
+    </div>
+
+    <!-- Morning Report Template -->
+    <div class="section-head">Automated Morning Report Template</div>
+    <div class="info-panel">
+      <h4 style="color: var(--gold);">📝 Daily Edible Oil Market Report</h4>
+      <div class="formula-block" style="line-height: 2.2;">
+        <span class="cm">// Phase 2: Auto-generated at 6:30 AM IST</span><br><br>
+        Chicago Soybeans (ZS):&nbsp;&nbsp;&nbsp; ____% <br>
+        Soybean Oil (ZL):&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ____% <br>
+        Soybean Meal (ZM):&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ____% <br>
+        Palm Oil (FCPO):&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ____% <br>
+        Brent Crude:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ____% <br>
+        USD/INR:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ____ <br>
+        Baltic Dry Index:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ____ <br>
+        Crush Margin:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; $____/bu<br><br>
+        <span class="cm">// Insights (AI-generated)</span><br>
+        • Soy oil [bullish/bearish] due to ____<br>
+        • Palm oil spread [widening/narrowing]<br>
+        • Freight [stable/rising/falling]<br>
+        • Weather risk: [Brazil/Argentina/US]
+      </div>
+      <div class="phase2">⏳ Phase 2 · n8n workflow → WhatsApp/Slack delivery</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<div class="footer">
+  Edible Oil Intelligence Platform · Data: TradingView (real-time during market hours)<br>
+  6 of 10 metrics live · 4 metrics require Phase 2 backend (Argentina FOB, WASDE, Weather, Mandi)<br>
+  Built for Indian soya oil brokerage operations
+</div>
+
+<script>
+// ═══ CLOCK ═══
+function updateClock() {
+  const now = new Date();
+  const fmt = (tz, label) => {
+    const t = now.toLocaleTimeString('en-GB', {timeZone:tz, hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    return `${label} ${t}`;
+  };
+  document.getElementById('clock').innerHTML =
+    fmt('Asia/Kolkata','IST') + ' · ' + fmt('UTC','UTC') + ' · ' + fmt('America/Chicago','CST');
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ═══ MARKET STATUS ═══
+function updateStatus() {
+  const now = new Date();
+  const h = tz => parseInt(now.toLocaleString('en-US',{timeZone:tz,hour:'numeric',hour12:false}));
+  const day = now.getUTCDay();
+  const wd = day > 0 && day < 6;
+  const cst = h('America/Chicago');
+  const myt = h('Asia/Kuala_Lumpur');
+  const ist = h('Asia/Kolkata');
+
+  function set(id, open) {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = open ? 'Open' : 'Closed';
+    el.className = 'status-pill ' + (open ? 's-open' : 's-closed');
+  }
+  set('st-cbot', wd && (cst >= 19 || cst < 13));
+  set('st-nymex', wd && (cst >= 17 || cst < 16));
+  set('st-ice', wd && (cst >= 19 || cst < 17));
+  set('st-bursa', wd && myt >= 10 && myt < 18);
+  set('st-ncdex', wd && ist >= 9 && ist < 23);
+}
+updateStatus();
+setInterval(updateStatus, 60000);
+
+// ═══ TAB SWITCHING ═══
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ═══ WIDGET LOADER ═══
+function loadW(id, type, settings) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const s = document.createElement('script');
+  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-' + type + '.js';
+  s.async = true;
+  s.innerHTML = JSON.stringify(settings);
+  el.appendChild(s);
+}
+
+// ═══ TICKER TAPE ═══
+(function(){
+  const el = document.getElementById('ticker-tape');
+  const s = document.createElement('script');
+  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+  s.async = true;
+  s.innerHTML = JSON.stringify({
+    symbols: [
+      {proName:"CBOT:ZL1!",title:"Soy Oil"},
+      {proName:"CBOT:ZS1!",title:"Soybeans"},
+      {proName:"CBOT:ZM1!",title:"Soy Meal"},
+      {proName:"MYX:FCPO1!",title:"Palm Oil CPO"},
+      {proName:"NYMEX:CL1!",title:"WTI Crude"},
+      {proName:"ICEEUR:BRN1!",title:"Brent"},
+      {proName:"FX_IDC:USDINR",title:"USD/INR"},
+      {proName:"CBOT:ZL2!",title:"Soy Oil M2"},
+      {proName:"NYMEX:NG1!",title:"Nat Gas"},
+      {proName:"INDEX:BDI",title:"Baltic Dry"}
+    ],
+    showSymbolLogo: true,
+    isTransparent: true,
+    displayMode: "adaptive",
+    colorTheme: "dark",
+    locale: "en"
+  });
+  el.appendChild(s);
+})();
+
+// ═══ ADVANCED CHARTS (futures-safe) ═══
+const advCharts = {
+  'chart-m1-soybeans': {symbol:'CBOT:ZS1!', studies:['MASimple@tv-basicstudies','RSI@tv-basicstudies']},
+  'chart-m2-soyoil':  {symbol:'CBOT:ZL1!', studies:['MASimple@tv-basicstudies','RSI@tv-basicstudies']},
+};
+
+Object.entries(advCharts).forEach(([id, cfg]) => {
+  loadW(id, 'advanced-chart', {
+    autosize: true,
+    symbol: cfg.symbol,
+    interval: "15",
+    timezone: "Asia/Kolkata",
+    theme: "dark",
+    style: "1",
+    locale: "en",
+    backgroundColor: "rgba(18, 26, 40, 1)",
+    gridColor: "rgba(26, 37, 54, 0.4)",
+    hide_side_toolbar: false,
+    allow_symbol_change: true,
+    details: true,
+    hotlist: false,
+    calendar: false,
+    studies: cfg.studies,
+    support_host: "https://www.tradingview.com"
+  });
+});
+
+// ═══ ALL SECONDARY CHARTS — advanced-chart (ONLY widget that works for all futures) ═══
+const secondaryCharts = [
+  {id:'chart-soymeal',    symbol:'CBOT:ZM1!'},
+  {id:'chart-soyoil-m2',  symbol:'CBOT:ZL2!'},
+  {id:'chart-m3-palmoil', symbol:'MYX:FCPO1!'},
+  {id:'chart-m6-usdinr',  symbol:'FX_IDC:USDINR'},
+  {id:'chart-m7-brent',   symbol:'ICEEUR:BRN1!'},
+  {id:'chart-m7-wti',     symbol:'NYMEX:CL1!'},
+  {id:'chart-m5-bdi',     symbol:'INDEX:BDI'},
+  {id:'chart-natgas',     symbol:'NYMEX:NG1!'},
+];
+
+secondaryCharts.forEach(c => {
+  loadW(c.id, 'advanced-chart', {
+    autosize: true,
+    symbol: c.symbol,
+    interval: "60",
+    timezone: "Asia/Kolkata",
+    theme: "dark",
+    style: "3",
+    locale: "en",
+    backgroundColor: "rgba(18, 26, 40, 1)",
+    gridColor: "rgba(26, 37, 54, 0.3)",
+    hide_side_toolbar: true,
+    hide_top_toolbar: false,
+    allow_symbol_change: false,
+    save_image: false,
+    details: false,
+    hotlist: false,
+    calendar: false,
+    studies: [],
+    support_host: "https://www.tradingview.com"
+  });
+});
+
+// ═══ TECHNICAL ANALYSIS ═══
+['widget-ta-soyoil','widget-ta-soybeans'].forEach((id, i) => {
+  loadW(id, 'technical-analysis', {
+    interval: "1h",
+    width: "100%",
+    height: "100%",
+    isTransparent: true,
+    symbol: i === 0 ? "CBOT:ZL1!" : "CBOT:ZS1!",
+    showIntervalTabs: true,
+    displayMode: "single",
+    locale: "en",
+    colorTheme: "dark"
+  });
+});
+
+// ═══ NEWS TIMELINE ═══
+loadW('widget-news', 'timeline', {
+  feedMode: "market",
+  market: "commodities",
+  isTransparent: true,
+  displayMode: "regular",
+  width: "100%",
+  height: "100%",
+  colorTheme: "dark",
+  locale: "en"
+});
+</script>
+
+</body>
+</html>
